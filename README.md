@@ -31,7 +31,7 @@
 ---
 
 # 10 SQL - constraints
-- IRS_10_constraints_schema.sql
+- [IRS_10_constraints_schema.sql](IRS_10_constraints_schema.sql)
 - [IRS_10_constraints_cheatsheet.html](https://danakozakova.github.io/SS_IRS_IIIC/IRS_10_constraints_cheatsheet.html)
 
 ----

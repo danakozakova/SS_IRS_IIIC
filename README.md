@@ -34,6 +34,9 @@
 - [IRS_10_constraints_schema.sql](IRS_10_constraints_schema.sql)
 - [IRS_10_constraints_cheatsheet.html](https://danakozakova.github.io/SS_IRS_IIIC/IRS_10_constraints_cheatsheet.html)
 
+# 11 JOIN
+- [IRS_11_join_zadanie.html](https://danakozakova.github.io/SS_IRS_IIIC/IRS_11_join_zadanie.html)
+
 ----
 - [nahrať súbory](https://spstv-my.sharepoint.com/:f:/g/personal/dana_kozakova_strednaskolats_sk/IgCOjW1_xCK_TpOyKeZbCwEoAWLhRMV7lSEScOC0bi_waEo)
 

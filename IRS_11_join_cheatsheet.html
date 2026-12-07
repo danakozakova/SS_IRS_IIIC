@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IRS 11 — SQL JOIN (cheatsheet)</title>
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.5; padding: 1.4rem; }
+    .wrap { max-width: 1000px; margin: 0 auto; }
+    h1 { font-size: 1.55rem; color: #1e1b4b; margin-bottom: .15rem; }
+    .sub { color:#6b7280; font-size:.88rem; margin-bottom: 1rem; }
+    h2 { font-size: 1.02rem; color:#312e81; margin: 1.15rem 0 .45rem; padding-bottom:.2rem; border-bottom: 2px solid #e0e7ff; }
+    .grid4 { display:grid; grid-template-columns: repeat(4, 1fr); gap:.7rem; margin-bottom:.9rem; }
+    .card { background:white; border:1px solid #e2e8f0; border-radius:.55rem; padding:.65rem .6rem; text-align:center; }
+    .card strong { display:block; color:#312e81; font-size:.86rem; margin:.2rem 0 .15rem; }
+    .card span { font-size:.75rem; color:#475569; display:block; line-height:1.35; }
+    table { width:100%; border-collapse: collapse; margin-bottom: .75rem; font-size:.81rem; background:white; }
+    th { background:#312e81; color:white; text-align:left; padding:.4rem .65rem; }
+    td { padding:.4rem .65rem; border-bottom:1px solid #e2e8f0; vertical-align:top; }
+    tr:nth-child(even) td { background:#f8fafc; }
+    code { background:#e0e7ff; color:#3730a3; padding:.08rem .32rem; border-radius:.22rem; font-family:'Cascadia Code','Fira Code',monospace; font-size:.89em; white-space:nowrap; }
+    .full { background:#0f172a; color:#e2e8f0; padding:.85rem 1.1rem; border-radius:.55rem; font-family:'Cascadia Code','Fira Code',monospace; font-size:.79rem; line-height:1.5; overflow-x:auto; white-space:pre; margin-bottom:.6rem; }
+    .full .kw{color:#60a5fa;font-weight:700}.full .cm{color:#64748b;font-style:italic}.full .st{color:#86efac}.full .bad{color:#fca5a5}.full .gd{color:#86efac;font-weight:700}
+    .cols { display:grid; grid-template-columns:1fr 1fr; gap:0 1.2rem; }
+    @media (max-width:760px){ .grid4{grid-template-columns:1fr 1fr} .cols{grid-template-columns:1fr} }
+    @media print {
+        body{background:white;padding:0;font-size:11px}
+        .full{font-size:9px;padding:.6rem .8rem}
+        h2{page-break-after:avoid}
+        table,.card{page-break-inside:avoid}
+    }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>SQL <code>JOIN</code> — spájanie tabuliek (cheatsheet)</h1>
+<p class="sub">PostgreSQL / Supabase · schéma faktúr (<code>zakaznik</code> ↔ <code>faktura</code> ↔ <code>faktura_polozka</code> ↔ <code>polozka_cennika</code>)</p>
+
+<div class="grid4">
+  <div class="card">
+    <svg viewBox="0 0 140 80" width="108" height="62">
+      <defs><clipPath id="ci"><circle cx="48" cy="40" r="28"/></clipPath></defs>
+      <circle cx="48" cy="40" r="28" fill="#e2e8f0" stroke="#312e81" stroke-width="2.5"/>
+      <circle cx="92" cy="40" r="28" fill="#e2e8f0" stroke="#312e81" stroke-width="2.5"/>
+      <circle cx="92" cy="40" r="28" fill="#4f46e5" clip-path="url(#ci)"/>
+      <circle cx="48" cy="40" r="28" fill="none" stroke="#312e81" stroke-width="2.5"/>
+      <circle cx="92" cy="40" r="28" fill="none" stroke="#312e81" stroke-width="2.5"/>
+      <text x="30" y="45" font-size="12" font-weight="700" fill="#1e1b4b">L</text>
+      <text x="103" y="45" font-size="12" font-weight="700" fill="#1e1b4b">P</text>
+    </svg>
+    <strong>INNER JOIN</strong>
+    <span>Iba riadky, ktoré majú pár v oboch tabuľkách.</span>
+  </div>
+  <div class="card">
+    <svg viewBox="0 0 140 80" width="108" height="62">
+      <circle cx="48" cy="40" r="28" fill="#4f46e5" stroke="#312e81" stroke-width="2.5"/>
+      <circle cx="92" cy="40" r="28" fill="#e2e8f0" stroke="#312e81" stroke-width="2.5"/>
+      <circle cx="48" cy="40" r="28" fill="#4f46e5" fill-opacity=".85" stroke="#312e81" stroke-width="2.5"/>
+      <circle cx="92" cy="40" r="28" fill="none" stroke="#312e81" stroke-width="2.5"/>
+      <text x="30" y="45" font-size="12" font-weight="700" fill="white">L</text>
+      <text x="103" y="45" font-size="12" font-weight="700" fill="#1e1b4b">P</text>
+    </svg>
+    <strong>LEFT [OUTER] JOIN</strong>
+    <span>Celá ľavá tabuľka + zhody z pravej (inak <code>NULL</code>).</span>
+  </div>
+  <div class="card">
+    <svg viewBox="0 0 140 80" width="108" height="62">
+      <circle cx="48" cy="40" r="28" fill="#e2e8f0" stroke="#312e81" stroke-width="2.5"/>
+      <circle cx="92" cy="40" r="28" fill="#4f46e5" stroke="#312e81" stroke-width="2.5"/>
+      <circle cx="48" cy="40" r="28" fill="none" stroke="#312e81" stroke-width="2.5"/>
+      <text x="30" y="45" font-size="12" font-weight="700" fill="#1e1b4b">L</text>
+      <text x="103" y="45" font-size="12" font-weight="700" fill="white">P</text>
+    </svg>
+    <strong>RIGHT [OUTER] JOIN</strong>
+    <span>Celá pravá tabuľka + zhody z ľavej (inak <code>NULL</code>).</span>
+  </div>
+  <div class="card">
+    <svg viewBox="0 0 140 80" width="108" height="62">
+      <circle cx="48" cy="40" r="28" fill="#4f46e5" stroke="#312e81" stroke-width="2.5"/>
+      <circle cx="92" cy="40" r="28" fill="#4f46e5" stroke="#312e81" stroke-width="2.5"/>
+      <circle cx="48" cy="40" r="28" fill="none" stroke="#312e81" stroke-width="2.5"/>
+      <text x="30" y="45" font-size="12" font-weight="700" fill="white">L</text>
+      <text x="103" y="45" font-size="12" font-weight="700" fill="white">P</text>
+    </svg>
+    <strong>FULL [OUTER] JOIN</strong>
+    <span>Všetko z oboch tabuliek (kde niet páru → <code>NULL</code>).</span>
+  </div>
+</div>
+
+<h2>4 typy JOIN — kedy ktorý použiť</h2>
+<table>
+  <tr><th>Typ</th><th>Kedy použiť</th><th>Typický príklad v databáze faktúr</th></tr>
+  <tr><td><code>INNER JOIN</code></td><td>Chcem iba spárované záznamy</td><td>Každá faktúra + meno jej zákazníka</td></tr>
+  <tr><td><code>LEFT JOIN</code></td><td>Chcem všetkých z ľavej tabuľky, aj bez páru</td><td>Všetci zákazníci (aj tí bez faktúry)</td></tr>
+  <tr><td><code>LEFT JOIN</code> + <code>WHERE P.id IS NULL</code></td><td><strong>Anti-JOIN:</strong> chcem nájsť, čo chýba</td><td>Zákazníci bez jedinej faktúry · prázdne faktúry</td></tr>
+  <tr><td><code>RIGHT JOIN</code></td><td>Chcem všetkých z pravej tabuľky, aj bez páru</td><td><code>faktura_polozka RIGHT JOIN polozka_cennika</code> (aj nepredané)</td></tr>
+  <tr><td><code>FULL OUTER JOIN</code></td><td>Chcem zachovať nespárované z oboch strán</td><td>Prázdne faktúry <em>aj</em> nepredané položky cenníka v jednom výpise</td></tr>
+</table>
+
+<div class="cols">
+<div>
+<h2>Viacnásobný JOIN (cesta cez 4 tabuľky)</h2>
+<div class="full"><span class="kw">SELECT</span> f.id <span class="kw">AS</span> faktura_id, z.meno,
+       pc.nazov, fp.mnozstvo,
+       fp.mnozstvo * pc.cena <span class="kw">AS</span> spolu
+<span class="kw">FROM</span> zakaznik z
+<span class="kw">INNER JOIN</span> faktura f
+    <span class="kw">ON</span> z.id = f.zakaznik_id
+<span class="kw">INNER JOIN</span> faktura_polozka fp
+    <span class="kw">ON</span> f.id = fp.faktura_id
+<span class="kw">INNER JOIN</span> polozka_cennika pc
+    <span class="kw">ON</span> fp.polozka_cennika_id = pc.id;</div>
+</div>
+<div>
+<h2>Anti-JOIN &amp; pasca <code>ON</code> vs. <code>WHERE</code></h2>
+<div class="full"><span class="cm">-- Anti-JOIN: zákazníci BEZ faktúry</span>
+<span class="kw">SELECT</span> z.id, z.meno
+<span class="kw">FROM</span> zakaznik z
+<span class="kw">LEFT JOIN</span> faktura f <span class="kw">ON</span> z.id = f.zakaznik_id
+<span class="kw">WHERE</span> f.id <span class="gd">IS NULL</span>;
+
+<span class="cm">-- Všetci zákazníci + len ich zaplatené faktúry:</span>
+<span class="kw">FROM</span> zakaznik z
+<span class="kw">LEFT JOIN</span> faktura f
+    <span class="kw">ON</span> z.id = f.zakaznik_id
+   <span class="gd">AND f.stav = 'zaplatená'</span>;  <span class="cm">-- NIE vo WHERE!</span></div>
+</div>
+</div>
+
+<h2>Najčastejšie chyby a pravidlá (PostgreSQL)</h2>
+<table>
+  <tr><th>Chyba / Situácia</th><th>Prečo zlyhá alebo dá zlý počet</th><th>Správne riešenie</th></tr>
+  <tr><td><code>WHERE f.stav = 'zaplatená'</code> po <code>LEFT JOIN</code></td><td>Filter po spojení vyhodí <code>NULL</code> riadky → zmení <code>LEFT</code> na <code>INNER</code></td><td>Presuň podmienku pravej tabuľky do <code>ON ... AND ...</code></td></tr>
+  <tr><td><code>WHERE f.id = NULL</code></td><td>V SQL je <code>NULL = NULL</code> neznáme → vždy vráti 0 riadkov</td><td>Píš vždy <code>IS NULL</code> / <code>IS NOT NULL</code></td></tr>
+  <tr><td><code>column reference "id" is ambiguous</code></td><td>Viac tabuliek má stĺpec <code>id</code></td><td>Použi aliasy: <code>z.id</code>, <code>f.id</code>, <code>fp.id</code>, <code>pc.id</code></td></tr>
+  <tr><td><code>INNER JOIN</code> za <code>LEFT JOIN</code></td><td><code>INNER</code> vyhodí riadky, ktoré mali v predchádzajúcom kroku <code>NULL</code></td><td>V reťazci pokračuj ďalším <code>LEFT JOIN</code></td></tr>
+  <tr><td><code>COUNT(*)</code> pri <code>LEFT JOIN</code></td><td>Napočíta <code>1</code> aj pre riadok s <code>NULL</code> faktúrou</td><td>Použi <code>COUNT(f.id)</code> → vráti správne <code>0</code></td></tr>
+</table>
+
+</div>
+</body>
+</html>

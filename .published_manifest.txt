@@ -11,6 +11,9 @@ IRS_07_erd_chen_predloha.drawio
 IRS_07_erd_zadanie.html
 IRS_10_constraints_cheatsheet.html
 IRS_10_constraints_schema.sql
+IRS_11_join_cheatsheet.html
+IRS_11_join_data.sql
+IRS_11_join_zadanie.html
 demo-data.sql
 sql-pieskovisko.html
 sql-sandbox.html

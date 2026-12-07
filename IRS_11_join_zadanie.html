@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IRS 11 — Tréning JOIN (pracovný list)</title>
+<style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f8fafc; color: #1e293b; font-size: 16.5px; line-height: 1.6; }
+    nav { position: sticky; top: 0; background: #1e1b4b; color: white; display: flex; gap: .25rem; padding: .55rem 1.5rem; flex-wrap: wrap; z-index: 100; align-items: center; }
+    nav strong { color: white; margin-right: .5rem; }
+    nav a { color: #a5b4fc; text-decoration: none; font-size: .85rem; padding: .28rem .75rem; border-radius: .25rem; }
+    nav a:hover { background: #312e81; color: white; }
+    main { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem 3.5rem; }
+    h1 { font-size: 1.9rem; color: #1e1b4b; margin-bottom: .35rem; }
+    .sub { color: #475569; margin-bottom: 1.25rem; }
+    h2 { font-size: 1.35rem; color: #312e81; margin: 2.2rem 0 .85rem; padding-bottom: .35rem; border-bottom: 2px solid #e0e7ff; }
+    .info { background: #eff6ff; border-left: 4px solid #3b82f6; padding: .9rem 1.2rem; border-radius: 0 .5rem .5rem 0; margin: .8rem 0 1.2rem; }
+    .tip  { background: #f0fdf4; border-left: 4px solid #22c55e; padding: .9rem 1.2rem; border-radius: 0 .5rem .5rem 0; margin: .8rem 0 1.2rem; }
+    .pozor{ background: #fef2f2; border-left: 4px solid #ef4444; padding: .9rem 1.2rem; border-radius: 0 .5rem .5rem 0; margin: .8rem 0 1.2rem; }
+    code { background: #e0e7ff; color: #3730a3; padding: .1rem .38rem; border-radius: .25rem; font-family: 'Cascadia Code', 'Fira Code', monospace; font-size: .88em; }
+    .task { background: white; border: 1px solid #e2e8f0; border-radius: .65rem; padding: 1rem 1.2rem; margin-bottom: .9rem; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+    .task-head { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; flex-wrap: wrap; margin-bottom: .35rem; }
+    .task-id { font-weight: 800; color: #312e81; font-size: 1.02rem; }
+    .expect { font-size: .82rem; font-weight: 700; color: #0f766e; background: #ccfbf1; padding: .15rem .6rem; border-radius: 999px; white-space: nowrap; }
+    .expect-warn { color: #b45309; background: #fef3c7; }
+    .task p { margin-bottom: .4rem; }
+    .task p:last-child { margin-bottom: 0; }
+    details { margin-top: .5rem; font-size: .9rem; }
+    summary { cursor: pointer; color: #4338ca; font-weight: 600; user-select: none; }
+    details p { margin-top: .35rem; color: #475569; background: #f8fafc; padding: .5rem .75rem; border-radius: .4rem; border: 1px solid #e2e8f0; }
+    table { width: 100%; border-collapse: collapse; margin: .7rem 0 1rem; font-size: .9rem; background: white; }
+    th { background: #312e81; color: white; text-align: left; padding: .45rem .75rem; }
+    td { padding: .45rem .75rem; border-bottom: 1px solid #e2e8f0; }
+    tr:nth-child(even) td { background: #f8fafc; }
+    @media print {
+      nav { display: none; }
+      body { font-size: 12px; background: white; }
+      .task { page-break-inside: avoid; box-shadow: none; }
+      details { display: none; }
+    }
+</style>
+</head>
+<body>
+
+<nav>
+  <strong>IRS 11 · Tréning JOIN</strong>
+  <a href="#priprava">Príprava</a>
+  <a href="#blokA">A · INNER</a>
+  <a href="#blokB">B · LEFT</a>
+  <a href="#blokC">C · RIGHT</a>
+  <a href="#blokD">D · FULL OUTER</a>
+  <a href="#blokE">E · Výzvy</a>
+</nav>
+
+<main>
+  <h1>Tréning <code>JOIN</code> — databáza faktúr</h1>
+  <p class="sub">IRS · III.C · PostgreSQL / Supabase (SQL Editor) · ťahák: <code>IRS_11_join_cheatsheet.html</code></p>
+
+  <section id="priprava">
+    <div class="info">
+      <strong>Krok 0 — Nahraj si dáta:</strong>
+      Otvor Supabase (projekt <code>irs-faktury</code> → <strong>SQL Editor</strong>) alebo <code>db-fiddle.com</code> (PostgreSQL 16/17).
+      Skopíruj a spusti celý súbor <code>IRS_11_join_data.sql</code>.
+      Kontrolný výpis na konci musí ukázať: <code>zakaznik = 30</code>, <code>polozka_cennika = 25</code>, <code>faktura = 40</code>, <code>faktura_polozka = 100</code>.
+    </div>
+
+    <table>
+      <tr><th>Tabuľka (alias)</th><th>Kľúčové stĺpce</th><th>Väzby (FK)</th></tr>
+      <tr><td><code>zakaznik z</code></td><td><code>id</code>, <code>meno</code>, <code>email</code>, <code>adresa</code></td><td>rodič pre <code>faktura</code></td></tr>
+      <tr><td><code>faktura f</code></td><td><code>id</code>, <code>datum</code>, <code>stav</code>, <code>zakaznik_id</code></td><td><code>f.zakaznik_id → z.id</code></td></tr>
+      <tr><td><code>faktura_polozka fp</code></td><td><code>id</code>, <code>faktura_id</code>, <code>polozka_cennika_id</code>, <code>mnozstvo</code></td><td><code>fp.faktura_id → f.id</code> · <code>fp.polozka_cennika_id → pc.id</code></td></tr>
+      <tr><td><code>polozka_cennika pc</code></td><td><code>id</code>, <code>nazov</code>, <code>cena</code></td><td>rodič pre <code>faktura_polozka</code></td></tr>
+    </table>
+    <p class="tip"><strong>Ako pracovať:</strong> Každú úlohu spusti v SQL Editore a porovnaj počet vrátených riadkov so zeleným štítkom vpravo. Ak ti počet nesedí, skús najprv prísť na príčinu — až potom rozbaľ nápovedu.</p>
+  </section>
+
+  <!-- ===================== BLOK A ===================== -->
+  <section id="blokA">
+    <h2>Blok A — <code>INNER JOIN</code> (iba spárované riadky)</h2>
+
+    <div class="task">
+      <div class="task-head"><span class="task-id">A1 · Faktúry s menom zákazníka</span><span class="expect">Očakávaný počet: 40 riadkov</span></div>
+      <p>Ku každej faktúre vypíš <code>f.id AS faktura_id</code>, <code>f.datum</code>, <code>f.stav</code> a <code>z.meno</code>. Zoraď podľa čísla faktúry vzostupne.</p>
+      <details><summary>💡 Nápoveda</summary><p>Spoj <code>faktura f INNER JOIN zakaznik z ON f.zakaznik_id = z.id</code>.</p></details>
+    </div>
+
+    <div class="task">
+      <div class="task-head"><span class="task-id">A2 · Zaplatené faktúry z Tvrdošína</span><span class="expect">Očakávaný počet: 4 riadky</span></div>
+      <p>Vypíš meno zákazníka, adresu, číslo faktúry a dátum iba pre <strong>zaplatené</strong> faktúry zákazníkov, ktorí majú v adrese text <code>Tvrdošín</code>. Zoraď podľa dátumu.</p>
+      <details><summary>💡 Nápoveda</summary><p>Použi <code>WHERE f.stav = 'zaplatená' AND z.adresa LIKE '%Tvrdošín%'</code>.</p></details>
+    </div>
+
+    <div class="task">
+      <div class="task-head"><span class="task-id">A3 · Položky na faktúrach + medzisúčet</span><span class="expect">Očakávaný počet: 100 riadkov</span></div>
+      <p>Spoj <code>faktura_polozka</code> s <code>polozka_cennika</code>. Vypíš <code>faktura_id</code>, názov položky, množstvo, jednotkovú cenu a vypočítaný stĺpec <code>fp.mnozstvo * pc.cena AS spolu</code>.</p>
+      <details><summary>💡 Nápoveda</summary><p>Podmienka spojenia je <code>ON fp.polozka_cennika_id = pc.id</code>.</p></details>
+    </div>
+
+    <div class="task">
+      <div class="task-head"><span class="task-id">A4 · Detail faktúry 2026001 (cez všetky 4 tabuľky)</span><span class="expect">Očakávaný počet: 3 riadky</span></div>
+      <p>Vypíš kompletný detail faktúry <code>2026001</code>: číslo faktúry, dátum, meno zákazníka, názov položky, množstvo, cenu a <code>spolu</code>.</p>
+      <details><summary>💡 Nápoveda</summary><p>Zreťaz tri <code>INNER JOIN</code>-y po ceste <code>zakaznik → faktura → faktura_polozka → polozka_cennika</code> a pridaj <code>WHERE f.id = 2026001</code>.</p></details>
+    </div>
+
+    <div class="task">
+      <div class="task-head"><span class="task-id">A5 · Kto si objednal službu „hosting“?</span><span class="expect">Očakávaný počet: 9 riadkov</span></div>
+      <p>Vypíš meno zákazníka, číslo faktúry, dátum a objednané množstvo pre všetky faktúry, na ktorých je položka <code>'hosting'</code>. Zoraď podľa dátumu.</p>
+      <details><summary>💡 Nápoveda</summary><p>Použi rovnaký 4-tabuľkový spoj ako v A4, len zmeň podmienku na <code>WHERE pc.nazov = 'hosting'</code>.</p></details>
+    </div>
+  </section>
+
+  <!-- ===================== BLOK B ===================== -->
+  <section id="blokB">
+    <h2>Blok B — <code>LEFT JOIN</code> a Anti-JOIN (<code>IS NULL</code>)</h2>
+
+    <div class="task">
+      <div class="task-head"><span class="task-id">B1 · Všetci zákazníci (aj bez faktúry)</span><span class="expect">Očakávaný počet: 45 riadkov</span></div>
+      <p>Vypíš <code>z.id</code>, <code>z.meno</code>, <code>f.id AS faktura_id</code> a <code>f.stav</code> pre <strong>všetkých</strong> zákazníkov, aj tých bez faktúry. Zoraď podľa <code>z.id</code>. <em>Porovnaj počet riadkov s úlohou A1 (40 vs. 45) — odkiaľ pribudlo 5 riadkov?</em></p>
+      <details><summary>💡 Nápoveda</summary><p><code>FROM zakaznik z LEFT JOIN faktura f ON z.id = f.zakaznik_id</code>.</p></details>
+    </div>
+
+    <div class="task">
+      <div class="task-head"><span class="task-id">B2 · Anti-JOIN: zákazníci BEZ jedinej faktúry</span><span class="expect">Očakávaný počet: 5 riadkov</span></div>
+      <p>Nájdi <strong>iba</strong> zákazníkov, ktorí si ešte nikdy nič neobjednali (chceme im poslať ponuku). Vypíš ich <code>id</code>, <code>meno</code> a <code>email</code>.</p>
+      <details><summary>💡 Nápoveda</summary><p>Vezmi dotaz B1 a pridaj <code>WHERE f.id IS NULL</code> (nikdy nie <code>= NULL</code>!).</p></details>
+    </div>
+
+    <div class="task">
+      <div class="task-head"><span class="task-id">B3 · Všetky faktúry vrátane prázdnych</span><span class="expect">Očakávaný počet: 105 riadkov</span></div>
+      <p>Vypíš ku každej faktúre <code>f.id</code>, <code>f.stav</code>, <code>fp.id AS riadok_id</code> a <code>fp.mnozstvo</code> — vrátane faktúr, ktoré nemajú ani jednu položku.</p>
+      <details><summary>💡 Nápoveda</summary><p><code>FROM faktura f LEFT JOIN faktura_polozka fp ON f.id = fp.faktura_id</code>.</p></details>
+    </div>
+
+    <div class="task">
+      <div class="task-head"><span class="task-id">B4 · Prázdne faktúry aj s menom zákazníka</span><span class="expect">Očakávaný počet: 5 riadkov</span></div>
+      <p>Nájdi <strong>iba prázdne faktúry</strong> (bez jedinej položky v <code>faktura_polozka</code>) a vypíš číslo faktúry, dátum, stav a <strong>meno zákazníka</strong>.</p>
+      <details><summary>💡 Nápoveda</summary><p>Spoj <code>faktura f INNER JOIN zakaznik z ON ... LEFT JOIN faktura_polozka fp ON ... WHERE fp.id IS NULL</code>.</p></details>
+    </div>
+
+    <div class="task">
+      <div class="task-head"><span class="task-id">B5 · Pasca <code>WHERE</code> vs. <code>ON</code> pri <code>LEFT JOIN</code></span><span class="expect expect-warn">Porovnaj: 25 vs. 37 riadkov</span></div>
+      <p>Chceme vypísať <strong>všetkých zákazníkov</strong> a ku každému iba jeho <strong>zaplatené</strong> faktúry (ak nemá zaplatenú, nech má <code>NULL</code>). Spusti oba varianty a zisti, prečo prvý zlyhá:</p>
+      <p style="margin-top:.3rem">a) <code>... LEFT JOIN faktura f ON z.id = f.zakaznik_id WHERE f.stav = 'zaplatená'</code> (vráti len <strong>25</strong> riadkov!)<br>
+         b) <code>... LEFT JOIN faktura f ON z.id = f.zakaznik_id AND f.stav = 'zaplatená'</code> (vráti <strong>37</strong> riadkov — všetkých 30 zákazníkov ostane!)</p>
+      <details><summary>💡 Prečo?</summary><p><code>WHERE</code> filtruje až <em>po</em> spojení, takže pre riadky s <code>f.stav = NULL</code> vyhodnotí <code>NULL = 'zaplatená'</code> ako nepravdu a vyhodí ich. Podmienka v <code>ON</code> sa vyhodnotí ešte počas párovania, takže <code>LEFT JOIN</code> nespárovaného zákazníka zachová.</p></details>
+    </div>
+  </section>
+
+  <!-- ===================== BLOK C ===================== -->
+  <section id="blokC">
+    <h2>Blok C — <code>RIGHT JOIN</code> (celá pravá tabuľka)</h2>
+
+    <div class="task">
+      <div class="task-head"><span class="task-id">C1 · Zrkadlový prepis úlohy B1</span><span class="expect">Očakávaný počet: 45 riadkov</span></div>
+      <p>Prepíš úlohu <strong>B1</strong> tak, aby v klauzule <code>FROM</code> bola ako prvá tabuľka <code>faktura f</code>, ale výsledok bol <strong>úplne rovnaký</strong> (všetci zákazníci vrátane 5 bez faktúry).</p>
+      <details><summary>💡 Nápoveda</summary><p><code>FROM faktura f RIGHT JOIN zakaznik z ON f.zakaznik_id = z.id</code>.</p></details>
+    </div>
+
+    <div class="task">
+      <div class="task-head"><span class="task-id">C2 · Všetky položky cenníka (aj nepredané)</span><span class="expect">Očakávaný počet: 105 riadkov</span></div>
+      <p>Použi <code>RIGHT JOIN</code> medzi <code>faktura_polozka fp</code> (vľavo) a <code>polozka_cennika pc</code> (vpravo). Vypíš <code>pc.id</code>, <code>pc.nazov</code>, <code>pc.cena</code>, <code>fp.faktura_id</code> a <code>fp.mnozstvo</code>.</p>
+      <details><summary>💡 Nápoveda</summary><p><code>FROM faktura_polozka fp RIGHT JOIN polozka_cennika pc ON fp.polozka_cennika_id = pc.id</code>.</p></details>
+    </div>
+
+    <div class="task">
+      <div class="task-head"><span class="task-id">C3 · Anti-JOIN cez <code>RIGHT JOIN</code>: nepredané služby</span><span class="expect">Očakávaný počet: 5 riadkov</span></div>
+      <p>Z dotazu C2 vyfiltruj <strong>iba položky cenníka, ktoré sa ešte nikdy nepredali</strong>. Vypíš <code>pc.id</code>, <code>pc.nazov</code> a <code>pc.cena</code>, zoradené od najdrahšej.</p>
+      <details><summary>💡 Nápoveda</summary><p>Pridaj <code>WHERE fp.id IS NULL ORDER BY pc.cena DESC</code>.</p></details>
+    </div>
+  </section>
+
+  <!-- ===================== BLOK D ===================== -->
+  <section id="blokD">
+    <h2>Blok D — <code>FULL OUTER JOIN</code> (všetko z oboch strán)</h2>
+
+    <div class="task">
+      <div class="task-head"><span class="task-id">D1 · Chyták: prečo tu nie je <code>NULL</code> vľavo?</span><span class="expect">Očakávaný počet: 45 riadkov</span></div>
+      <p>Spusti <code>SELECT z.id, z.meno, f.id AS faktura_id FROM zakaznik z FULL OUTER JOIN faktura f ON z.id = f.zakaznik_id;</code>. Zisti, prečo je výsledok <strong>rovnaký ako pri <code>LEFT JOIN</code></strong> a nenájdeš žiadnu faktúru bez zákazníka.</p>
+      <details><summary>💡 Vysvetlenie (téma 10)</summary><p>Stĺpec <code>faktura.zakaznik_id</code> má <code>NOT NULL</code> a <code>FOREIGN KEY REFERENCES zakaznik(id)</code>, takže faktúra bez existujúceho zákazníka v našej databáze ani nemôže vzniknúť!</p></details>
+    </div>
+
+    <div class="task">
+      <div class="task-head"><span class="task-id">D2 · Skutočný <code>FULL OUTER JOIN</code> — <code>NULL</code> na oboch stranách!</span><span class="expect">Očakávaný počet: 110 riadkov</span></div>
+      <p>Spoj <code>faktura f</code> → <code>LEFT JOIN faktura_polozka fp</code> → <code>FULL OUTER JOIN polozka_cennika pc</code>. Vypíš <code>f.id AS faktura_id</code>, <code>f.stav</code>, <code>fp.mnozstvo</code>, <code>pc.nazov</code> a <code>pc.cena</code>. Pozri si riadky na konci výpisu (použi <code>ORDER BY f.id NULLS LAST, pc.id</code>).</p>
+      <details><summary>💡 Nápoveda</summary><p>110 riadkov = 100 spárovaných položiek + 5 prázdnych faktúr (<code>pc.nazov IS NULL</code>) + 5 nepredaných položiek cenníka (<code>f.id IS NULL</code>).</p></details>
+    </div>
+
+    <div class="task">
+      <div class="task-head"><span class="task-id">D3 · Iba „siroty“ z oboch strán</span><span class="expect">Očakávaný počet: 10 riadkov</span></div>
+      <p>Z dotazu D2 zobraz <strong>iba nespárované riadky</strong> — teda prázdne faktúry (bez položky) <strong>AJ</strong> nepredané položky cenníka (bez faktúry) v jednej tabuľke.</p>
+      <details><summary>💡 Nápoveda</summary><p>Pridaj <code>WHERE f.id IS NULL OR pc.id IS NULL</code> (5 prázdnych faktúr + 5 nepredaných položiek = 10 riadkov).</p></details>
+    </div>
+
+    <div class="task">
+      <div class="task-head"><span class="task-id">D4 · <code>FULL OUTER JOIN</code> s podmienkou v <code>ON</code></span><span class="expect">Očakávaný počet: 52 riadkov</span></div>
+      <p>Spusti <code>zakaznik z FULL OUTER JOIN faktura f ON z.id = f.zakaznik_id AND f.stav = 'zaplatená'</code>. Preskúmaj výsledok a zodpovedz: akí zákazníci majú vpravo <code>NULL</code> (12 riadkov) a aké faktúry majú vľavo <code>NULL</code> (15 riadkov)?</p>
+      <details><summary>💡 Nápoveda</summary><p>Vpravo je <code>NULL</code> pri zákazníkoch, ktorí nemajú ani jednu zaplatenú faktúru. Vľavo je <code>NULL</code> pri všetkých nezaplatených (10) a stornovaných (5) faktúrach, lebo nesplnili podmienku <code>ON</code>.</p></details>
+    </div>
+  </section>
+
+  <!-- ===================== BLOK E ===================== -->
+  <section id="blokE">
+    <h2>Blok E — Súhrnný tréning a výzvy z praxe</h2>
+
+    <div class="task">
+      <div class="task-head"><span class="task-id">E1 · Stornované faktúry aj s položkami (pozor na prázdne!)</span><span class="expect">Očakávaný počet: 8 riadkov</span></div>
+      <p>Vypíš meno zákazníka, číslo faktúry, dátum a názov položky pre všetky <strong>stornované</strong> faktúry. <strong>Pozor:</strong> dve stornované faktúry (<code>2026036</code>, <code>2026037</code>) sú prázdne — tie <strong>nesmú vypadnúť</strong>!</p>
+      <details><summary>💡 Nápoveda</summary><p>Použi <code>zakaznik INNER JOIN faktura</code> a potom dvakrát <code>LEFT JOIN</code> (<code>faktura_polozka</code> aj <code>polozka_cennika</code>). Ak by si na <code>polozka_cennika</code> dal <code>INNER JOIN</code>, prázdne stornované by zmizli!</p></details>
+    </div>
+
+    <div class="task">
+      <div class="task-head"><span class="task-id">E2 · Nezaplatené faktúry s drahými položkami (&gt; 100 €)</span><span class="expect">Očakávaný počet: 6 riadkov</span></div>
+      <p>Vypíš číslo faktúry, meno zákazníka, názov položky, cenu a množstvo pre všetky položky na faktúrach v stave <code>'čaká na zaplatenie'</code>, kde je jednotková cena prísne väčšia ako <code>100</code>.</p>
+      <details><summary>💡 Nápoveda</summary><p>4 tabuľky cez <code>INNER JOIN</code> + <code>WHERE f.stav = 'čaká na zaplatenie' AND pc.cena &gt; 100</code>.</p></details>
+    </div>
+
+    <div class="task">
+      <div class="task-head"><span class="task-id">E3 · Bonus (ochutnávka <code>GROUP BY</code>): počet faktúr na zákazníka</span><span class="expect">Očakávaný počet: 30 riadkov</span></div>
+      <p>Vypíš meno <strong>každého</strong> zákazníka a koľko má faktúr (zákazníci 26–30 musia mať presne <code>0</code>!). Zoraď od najväčšieho počtu zostupne.</p>
+      <details><summary>💡 Nápoveda</summary><p><code>LEFT JOIN faktura f</code> + <code>SELECT z.meno, COUNT(f.id) AS pocet_faktur ... GROUP BY z.id, z.meno</code>. Vyskúšaj aj <code>COUNT(*)</code> a všimni si, prečo dá zlý výsledok (1 namiesto 0)!</p></details>
+    </div>
+  </section>
+</main>
+</body>
+</html>

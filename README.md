@@ -36,7 +36,7 @@
 
 # 11 JOIN
 - [IRS_11_join_zadanie.html](https://danakozakova.github.io/SS_IRS_IIIC/IRS_11_join_zadanie.html)
-- IRS_11_join_data.sql
+- [IRS_11_join_data.sql](IRS_11_join_data.sql)
 
 ----
 - [nahrať súbory](https://spstv-my.sharepoint.com/:f:/g/personal/dana_kozakova_strednaskolats_sk/IgCOjW1_xCK_TpOyKeZbCwEoAWLhRMV7lSEScOC0bi_waEo)

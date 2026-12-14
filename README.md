@@ -36,6 +36,7 @@
 
 # 11 JOIN
 - [IRS_11_join_zadanie.html](https://danakozakova.github.io/SS_IRS_IIIC/IRS_11_join_zadanie.html)
+- [IRS_11_join_cheatsheet.html](https://danakozakova.github.io/SS_IRS_IIIC/IRS_11_join_cheatsheet.html)
 - [IRS_11_join_data.sql](IRS_11_join_data.sql)
 
 ----

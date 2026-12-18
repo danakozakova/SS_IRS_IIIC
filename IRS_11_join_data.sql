@@ -79,7 +79,7 @@ INSERT INTO zakaznik (meno, email, adresa) VALUES
     ('Elektroinštalácie Hudák',    'hudak@elektro-nizna.sk',      'Nová doba 41, Nižná'),
     ('Optika Jasný Pohľad',        'info@jasnypohlad.sk',         'Radlinského 11, Dolný Kubín'),
     ('Reštaurácia Koliba Podbiel', 'koliba@podbiel.sk',           'Hlavná 103, Podbiel'),
-    ('Fitko Železo Námestovo',     'trening@fitkozelezo.sk',      'Miestskej polície 5, Námestovo'),
+    ('Fitko Železo Námestovo',     'trening@fitkozelezo.sk',      'Mestskej polície 5, Námestovo'),
     ('Drevodom Zázrivá s.r.o.',    'obchod@drevodom-zazriva.sk',  'Stred 88, Zázrivá'),
     ('Jazyková škola Lingua',      'kurzy@lingua-dk.sk',          'Alej Slobody 16, Dolný Kubín'),
     ('Lekáreň Sv. Martina',        'lekaren@svmartin-tr.sk',      'Mieru 2, Trstená'),
